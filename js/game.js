@@ -248,7 +248,15 @@ function rndFn() {
   return brain.run && brain.run.rnd ? brain.run.rnd : Math.random;
 }
 
+function abandonRun(reason) {
+  if (!state.over && brain.run && Object.keys(brain.run).length) {
+    brain.noteGameOver({ score: state.score, reason });
+    state.over = true;
+  }
+}
+
 function startGame() {
+  abandonRun("restart");
   closeOverlays();
   audio.unlock();
   brain.startRun();
@@ -460,17 +468,22 @@ function slotRect(index) {
 }
 
 function pickTile(tile) {
+  if (state.busy || state.over) return;
   if (!canAccept(tile.type)) {
     endRun("tray-full");
     return;
   }
 
+  state.busy = true;
   const node = state.nodes.get(tile.id);
-  const from = node.getBoundingClientRect();
+  const from = node
+    ? node.getBoundingClientRect()
+    : { left: 0, top: 0, width: 0, height: 0 };
   const insertAt = insertIndex(tile.type);
   const dest = slotRect(Math.min(insertAt, state.tray.length));
 
   tile.gone = true;
+  refreshFree();
   if (insertAt === state.tray.length) state.tray.push(tile.type);
   else state.tray.splice(insertAt, 0, tile.type);
 
@@ -573,6 +586,7 @@ function remaining() {
 }
 
 function afterMove() {
+  try {
   refreshScores();
   if (!remaining().length) {
     const bonus = 200;
@@ -597,11 +611,15 @@ function afterMove() {
       endRun("tray-full");
     }
   }
+  } finally {
+    if (!state.over) state.busy = false;
+  }
 }
 
 function endRun(reason) {
   if (state.over) return;
   state.over = true;
+  state.busy = false;
   audio.dead();
   haptic(40);
   brain.noteGameOver({ score: state.score, reason });
@@ -683,6 +701,7 @@ if (el.btnSettingsClose) {
   });
 }
 el.btnHome.addEventListener("click", () => {
+  abandonRun("quit");
   closeOverlays();
   showScreen("menu");
   refreshScores(false);

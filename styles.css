@@ -50,55 +50,28 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 }
 .screen[hidden] { display: none !important; }
 
-/* Plastic cubes: raised body, thick dark lip on the bottom and right,
-   lighter top-left face. Original look, not copied assets. */
+/* Plastic cubes: original bevel PNGs, color-only (no glyphs). */
 .gem {
   width: 100%;
   height: 100%;
-  border-radius: 14%;
   display: grid;
   place-items: center;
-  color: #fff;
-  background: color-mix(in srgb, var(--c, #3d6fea) 36%, #2a1008);
   position: relative;
-  overflow: hidden;
+  background: transparent;
+  overflow: visible;
+  border-radius: 0;
 }
-.gem-body {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 15%;
-  bottom: 18%;
-  border-radius: 14%;
-  background: var(--c, #3d6fea);
-  box-shadow:
-    inset 3px 3px 0 color-mix(in srgb, var(--c, #3d6fea) 38%, white);
+.gem-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   pointer-events: none;
-  z-index: 0;
-}
-.gem-body::after {
-  content: "";
-  position: absolute;
-  left: 10%;
-  top: 6%;
-  width: 48%;
-  height: 9%;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--c, #3d6fea) 28%, white);
-  opacity: 0.5;
-}
-.gem svg {
-  position: relative;
-  z-index: 1;
   display: block;
-  width: 40%;
-  height: 40%;
-  opacity: 0.95;
 }
 
 .menu-hero { padding: 40px 8px 24px; }
-.logo-dots { display: flex; gap: 8px; margin-bottom: 24px; }
-.logo-dots .gem { width: 36px; height: 36px; border-radius: 15%; }
+.logo-dots { display: flex; gap: 10px; margin-bottom: 24px; }
+.logo-dots .gem { width: 52px; height: 52px; }
 
 h1 {
   font-weight: 900;
@@ -176,7 +149,7 @@ h1 {
   gap: 6px;
   min-height: 56px;
 }
-.crown { width: 68px; height: 58px; flex: 0 0 auto; overflow: visible; }
+.crown { width: 72px; height: 72px; flex: 0 0 auto; overflow: visible; object-fit: contain; display: block; }
 .best {
   color: #ffd24a;
   font-variant-numeric: tabular-nums;
@@ -192,7 +165,7 @@ h1 {
   color: #cfd8fb;
 }
 .gear-btn:hover { background: rgba(255, 255, 255, 0.1); }
-.gear-btn svg { width: 30px; height: 30px; }
+.gear-btn img { width: 34px; height: 34px; display: block; }
 
 .score {
   text-align: center;
@@ -252,22 +225,10 @@ h1 {
 }
 .sparkle {
   position: absolute;
-  width: 2px;
-  height: 10px;
-  background: #ffe27a;
-  border-radius: 1px;
-  opacity: 0.95;
-  box-shadow: 0 0 5px rgba(255, 210, 80, 0.85);
-}
-.sparkle::after {
-  content: "";
-  position: absolute;
-  left: -4px;
-  top: 4px;
-  width: 10px;
-  height: 2px;
-  background: #ffe27a;
-  border-radius: 1px;
+  width: 14px;
+  height: 14px;
+  background: url("./assets/ui/sparkle.png") center / contain no-repeat;
+  opacity: 0.9;
 }
 #pile {
   position: relative;
@@ -290,7 +251,6 @@ h1 {
 }
 .token.is-free { cursor: pointer; }
 .token.is-buried { pointer-events: none; }
-.token.is-buried .gem svg { opacity: 0; }
 .token.is-buried .gem::after {
   content: "";
   position: absolute;
@@ -342,10 +302,8 @@ h1 {
 .chip.is-out { animation: chip-out 200ms var(--ease) forwards; }
 .chip.is-land { animation: land-bounce 280ms var(--bounce) both; }
 .chip.is-pair .gem {
-  box-shadow:
-    inset 4px 4px 0 color-mix(in srgb, var(--c) 38%, white),
-    inset -4px -4px 0 color-mix(in srgb, var(--c) 52%, #2a1408),
-    0 0 0 2px #ffd54a;
+  box-shadow: 0 0 0 2px #ffd54a;
+  border-radius: 18%;
 }
 
 .fx {
@@ -506,3 +464,15 @@ h1 {
   .toast.is-on { opacity: 1; }
   .float-score { opacity: 1; }
 }
+
+.privacy-link, .privacy-link:visited {
+  display: inline-block;
+  margin: 12px auto 0;
+  text-align: center;
+  color: rgba(255,255,255,0.7);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.privacy-link:hover { color: #fff; }
