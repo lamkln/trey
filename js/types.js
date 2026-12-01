@@ -17,5 +17,5 @@ export const TYPE_MAP = Object.fromEntries(TYPES.map((t) => [t.id, t]));
 export function gemHTML(type, _iconSize = 18) {
   const t = TYPE_MAP[type];
   if (!t) return "";
-  return `<span class="gem"><img class="gem-art" src="${t.src}" alt="" draggable="false"></span>`;
+  return `<span class="gem" style="--c:${t.color}"><img class="gem-art" src="${t.src}" alt="" draggable="false"></span>`;
 }

@@ -12,8 +12,8 @@ import { createAudio } from "./audio.js";
 
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TRAY_SIZE = 7;
-const FLY_MS = 260;
-const CLEAR_MS = 200;
+const FLY_MS = 320;
+const CLEAR_MS = 300;
 const brain = createBrain();
 const audio = createAudio();
 audio.setMuted(!!brain.store.muted);
@@ -140,8 +140,7 @@ function comboWord(n) {
   if (n <= 1) return "Good!";
   if (n === 2) return "Great!";
   if (n === 3) return "Excellent!";
-  if (n === 4) return "Amazing!";
-  return "Unreal!";
+  return "Unbelievable!";
 }
 
 function comboTier(n) {
@@ -177,22 +176,38 @@ function burstAt(clientX, clientY, color, n = 10) {
   const r = el.stage.getBoundingClientRect();
   const x = clientX - r.left;
   const y = clientY - r.top;
-  n = Math.min(n, 12);
-  for (let i = 0; i < n; i++) {
-    const a = (Math.PI * 2 * i) / n + Math.random() * 0.4;
-    const sp = 2.2 + Math.random() * 3.4;
+  const shards = Math.min(n, 14);
+  for (let i = 0; i < shards; i++) {
+    const a = (Math.PI * 2 * i) / shards + Math.random() * 0.35;
+    const sp = 2.6 + Math.random() * 3.8;
     particles.push({
-      x,
-      y,
+      kind: "shard",
+      x, y,
       vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp - 1.4,
+      vy: Math.sin(a) * sp - 1.8,
       life: 1,
-      decay: 0.018 + Math.random() * 0.012,
-      size: 3 + Math.random() * 3.5,
+      decay: 0.016 + Math.random() * 0.012,
+      size: 5 + Math.random() * 5,
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.35,
       color,
     });
   }
-  if (particles.length > 36) particles.splice(0, particles.length - 36);
+  for (let i = 0; i < 6; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 1.6 + Math.random() * 2.8;
+    particles.push({
+      kind: "spark",
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 2.2,
+      life: 1,
+      decay: 0.02 + Math.random() * 0.012,
+      size: 4 + Math.random() * 3,
+      color: "#ffe27a",
+    });
+  }
+  if (particles.length > 56) particles.splice(0, particles.length - 56);
   if (!particleRaf) particleRaf = requestAnimationFrame(tickParticles);
 }
 
@@ -204,17 +219,28 @@ function tickParticles() {
     const p = particles[i];
     p.x += p.vx;
     p.y += p.vy;
-    p.vy += 0.12;
+    p.vy += 0.13;
     p.life -= p.decay;
     if (p.life <= 0) {
       particles.splice(i, 1);
       continue;
     }
     ctx.globalAlpha = Math.max(0, p.life);
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size * (0.5 + p.life * 0.5), 0, Math.PI * 2);
-    ctx.fill();
+    if (p.kind === "spark") {
+      ctx.fillStyle = "#ffe27a";
+      const s = p.size * (0.5 + p.life * 0.5);
+      ctx.fillRect(p.x - s, p.y - 1.1, s * 2, 2.2);
+      ctx.fillRect(p.x - 1.1, p.y - s, 2.2, s * 2);
+    } else {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot || 0);
+      p.rot = (p.rot || 0) + (p.vr || 0);
+      ctx.fillStyle = p.color;
+      const s = p.size * (0.5 + p.life * 0.5);
+      ctx.fillRect(-s * 0.5, -s * 0.35, s, s * 0.7);
+      ctx.restore();
+    }
   }
   ctx.globalAlpha = 1;
   if (particles.length) particleRaf = requestAnimationFrame(tickParticles);
@@ -272,6 +298,7 @@ function startGame() {
   state.busy = false;
   state.riggedDeath = false;
   state.lastPickAt = 0;
+  if (el.board) el.board.classList.remove("is-dead");
   showScreen("play");
   dealWave();
   refreshScores(false);
@@ -311,6 +338,28 @@ function buildPile() {
     el.pile.appendChild(btn);
     state.nodes.set(tile.id, btn);
   }
+  if (!reduced) {
+    const order = state.tiles.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+    const step = Math.min(12, 400 / Math.max(1, order.length));
+    state.busy = true;
+    order.forEach((tile, i) => {
+      const btn = state.nodes.get(tile.id);
+      if (!btn) return;
+      btn.style.setProperty("--shine", (i % 9) * 0.18 + "s");
+      btn.style.setProperty("--deal-delay", (i * step) + "ms");
+      btn.classList.add("is-deal");
+      const done = (ev) => {
+        if (ev && ev.target !== btn.querySelector(".gem")) return;
+        if (ev && ev.animationName && ev.animationName !== "deal-drop") return;
+        btn.classList.remove("is-deal");
+        btn.style.removeProperty("--deal-delay");
+        btn.removeEventListener("animationend", done);
+      };
+      btn.addEventListener("animationend", done);
+    });
+    const wait = (order.length - 1) * step + 400;
+    setTimeout(() => { if (!state.over) state.busy = false; }, wait);
+  }
 }
 
 function paintToken(tile) {
@@ -329,10 +378,17 @@ function refreshFree() {
     const node = state.nodes.get(tile.id);
     if (!node) continue;
     const free = isFree(tile, state.tiles);
+    const wasBuried = node.classList.contains("is-buried");
     node.classList.toggle("is-free", free);
     node.classList.toggle("is-buried", !free);
     node.disabled = !free;
     node.setAttribute("aria-label", (free ? "Play " : "Covered ") + tile.type);
+    if (free && wasBuried && !reduced) {
+      node.classList.remove("is-reveal");
+      void node.offsetWidth;
+      node.classList.add("is-reveal");
+      node.addEventListener("animationend", () => node.classList.remove("is-reveal"), { once: true });
+    }
   }
 }
 
@@ -419,6 +475,33 @@ function ensureTraySlots() {
 function paintTray({ clearingType = null, landIndex = -1 } = {}) {
   ensureTraySlots();
   const counts = trayCounts();
+  const prev = [];
+  if (!reduced && !clearingType) {
+    for (let i = 0; i < TRAY_SIZE; i++) {
+      const chip = el.tray.children[i].firstElementChild;
+      if (chip && el.tray.children[i].dataset.type) {
+        prev.push({
+          type: el.tray.children[i].dataset.type,
+          rect: chip.getBoundingClientRect(),
+          used: false,
+        });
+      }
+    }
+  }
+  let clearFirst = -1;
+  let clearLast = -1;
+  if (clearingType) {
+    for (let i = 0; i < state.tray.length; i++) {
+      if (state.tray[i] === clearingType) {
+        if (clearFirst === -1) clearFirst = i;
+        clearLast = i;
+      }
+    }
+  }
+  const midX = clearFirst >= 0
+    ? (el.tray.children[clearFirst].getBoundingClientRect().left +
+       el.tray.children[clearLast].getBoundingClientRect().right) / 2
+    : 0;
   for (let i = 0; i < TRAY_SIZE; i++) {
     const slot = el.tray.children[i];
     const type = state.tray[i] || "";
@@ -438,11 +521,42 @@ function paintTray({ clearingType = null, landIndex = -1 } = {}) {
       const n = document.createElement("div");
       n.className = className;
       n.innerHTML = gemHTML(type, 22);
+      if (clearingType && type === clearingType) {
+        const r = slot.getBoundingClientRect();
+        n.style.setProperty("--sx", ((midX - (r.left + r.width / 2)) * 0.45) + "px");
+      }
       slot.appendChild(n);
       slot.dataset.type = type;
     } else if (chip.className !== className) {
+      if (clearingType && type === clearingType) {
+        const r = slot.getBoundingClientRect();
+        chip.style.setProperty("--sx", ((midX - (r.left + r.width / 2)) * 0.45) + "px");
+      }
       chip.className = className;
     }
+  }
+  if (prev.length) {
+    requestAnimationFrame(() => {
+      const used = new Set();
+      for (let i = 0; i < TRAY_SIZE; i++) {
+        const slot = el.tray.children[i];
+        const chip = slot.firstElementChild;
+        const typ = slot.dataset.type;
+        if (!chip || !typ || chip.classList.contains("is-land") || chip.classList.contains("is-out")) continue;
+        const match = prev.find((p) => p.type === typ && !p.used);
+        if (!match) continue;
+        match.used = true;
+        const now = chip.getBoundingClientRect();
+        const dx = match.rect.left - now.left;
+        if (Math.abs(dx) < 2) continue;
+        chip.style.transition = "none";
+        chip.style.transform = `translate3d(${dx}px, 0, 0)`;
+        requestAnimationFrame(() => {
+          chip.style.transition = "transform 180ms cubic-bezier(0.23, 1, 0.32, 1)";
+          chip.style.transform = "translate3d(0, 0, 0)";
+        });
+      }
+    });
   }
 }
 
@@ -495,22 +609,36 @@ function pickTile(tile) {
   haptic(8);
 
   const fly = () => {
-    if (!reduced && node) {
-      const dx = dest.left + dest.width / 2 - (from.left + from.width / 2);
-      const dy = dest.top + dest.height / 2 - (from.top + from.height / 2);
-      const s = state.scale || 1;
-      node.classList.add("is-flying");
-      node.style.zIndex = "80";
-      node.style.transform = `translate3d(${tile.x + dx / s}px, ${tile.y + dy / s}px, 0) scale(0.72)`;
-      node.style.opacity = "0.15";
-    }
     const done = () => {
       if (node) node.remove();
       state.nodes.delete(tile.id);
       resolveTray(interval, insertAt);
     };
-    if (reduced || !node) done();
-    else setTimeout(done, FLY_MS);
+    if (reduced || !node) {
+      done();
+      return;
+    }
+    node.classList.add("is-flying");
+    node.style.zIndex = "80";
+    const dx = dest.left + dest.width / 2 - (from.left + from.width / 2);
+    const dy = dest.top + dest.height / 2 - (from.top + from.height / 2);
+    const s = state.scale || 1;
+    const x0 = tile.x;
+    const y0 = tile.y;
+    const arc = Math.min(90, Math.abs(dy) * 0.4 + 52);
+    const t0 = performance.now();
+    const frame = (now) => {
+      const u = Math.min(1, (now - t0) / FLY_MS);
+      const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      const lift = 4 * u * (1 - u) * arc;
+      const x = x0 + (dx / s) * e;
+      const y = y0 + (dy / s) * e - lift / s;
+      const sc = 1 - 0.22 * e;
+      node.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${sc})`;
+      if (u < 1) requestAnimationFrame(frame);
+      else done();
+    };
+    requestAnimationFrame(frame);
   };
   requestAnimationFrame(fly);
 }
@@ -535,7 +663,7 @@ function resolveTray(interval, insertAt) {
     const color = TYPE_MAP[cleared]?.color || "#ffc14a";
     el.tray.querySelectorAll(".chip.is-out").forEach((c) => {
       const r = c.getBoundingClientRect();
-      burstAt(r.left + r.width / 2, r.top + r.height / 2, color, 10);
+      burstAt(r.left + r.width / 2, r.top + r.height / 2, color, 14);
     });
     shake();
     const nextCombo = state.dry === 0 && state.combo >= 1 ? state.combo + 1 : 1;
@@ -624,7 +752,8 @@ function endRun(reason) {
   haptic(40);
   brain.noteGameOver({ score: state.score, reason });
   refreshScores(false);
-  el.deadSub.textContent = format(state.score) + " · best " + format(brain.getHighScore());
+  el.deadSub.textContent = format(state.score);
+  if (el.board) el.board.classList.add("is-dead");
   el.dead.hidden = false;
 }
 
@@ -749,6 +878,7 @@ window.__TREY__ = {
       wave: state.wave,
       tray: state.tray.slice(),
       remaining: remaining().length,
+      busy: !!state.busy,
       free: freeTiles(state.tiles).map((t) => ({ id: t.id, type: t.type })),
       highScore: brain.getHighScore(),
       policy: brain.run ? brain.policy({ trayCount: state.tray.length }) : null,
@@ -769,24 +899,32 @@ window.__TREY__ = {
     return this.tap(f.id);
   },
   /** Play legally until n picks or a stop. Resolves after animations. */
+  async _waitIdle(ms = 2000) {
+    const t0 = performance.now();
+    while (state.busy && performance.now() - t0 < ms) {
+      await new Promise((r) => setTimeout(r, 30));
+    }
+  },
   async play(n = 8) {
     let picks = 0;
     let matches = 0;
+    await this._waitIdle();
     for (let i = 0; i < n; i++) {
       if (state.over) break;
+      await this._waitIdle();
       const s = this.getState();
       const choice = s.free.find((t) => canAccept(t.type)) || s.free[0];
       if (!choice) break;
       const before = state.score;
       this.tap(choice.id);
       picks += 1;
-      await new Promise((r) => setTimeout(r, reduced ? 20 : 520));
+      await this._waitIdle(reduced ? 80 : 900);
       if (state.score - before > 2) matches += 1;
     }
     return { picks, matches, ...this.getState() };
   },
   fillTray() {
-    const ids = ["sun", "moon", "leaf", "drop", "star", "tri", "dia"];
+    const ids = ["yellow", "blue", "orange", "green", "purple", "cyan", "red"];
     state.tray = ids.slice();
     paintTray();
     return this.getState();

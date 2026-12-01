@@ -11,7 +11,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,700;0,800;0,900;1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -24,7 +24,7 @@
           <i class="gem"><img class="gem-art" src="./assets/cubes/blue-128.png" alt=""></i>
         </div>
         <h1>Trey</h1>
-        <p class="lede">Tap tokens into a tray of seven. Three of a kind clear. How long a run lasts is not only about skill.</p>
+        <p class="lede">Tap tiles into a tray of seven. Three of a kind clear.</p>
       </div>
       <div class="menu-actions">
         <p class="best-line" id="menu-best"></p>
@@ -85,10 +85,10 @@
     </div>
   </div>
 
-  <div id="overlay-dead" class="overlay" hidden>
-    <div class="sheet">
-      <h2>Tray is full</h2>
-      <p class="sub" id="dead-sub">0</p>
+  <div id="overlay-dead" class="overlay overlay-center" hidden>
+    <div class="sheet sheet-dead">
+      <p class="dead-kicker">Tray is full</p>
+      <p class="dead-score" id="dead-sub">0</p>
       <div class="actions">
         <button type="button" class="btn btn-wide" id="btn-revive">
           <span class="revive-note">

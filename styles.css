@@ -69,7 +69,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
   display: block;
 }
 
-.menu-hero { padding: 40px 8px 24px; }
+.menu-hero { padding: 8px 8px 16px; }
+#menu { justify-content: center; }
 .logo-dots { display: flex; gap: 10px; margin-bottom: 24px; }
 .logo-dots .gem { width: 52px; height: 52px; }
 
@@ -84,18 +85,18 @@ h1 {
 .lede {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 1.0625rem;
+  font-size: 1.05rem;
   font-weight: 700;
-  line-height: 1.45;
-  max-width: 22rem;
+  line-height: 1.4;
+  max-width: 20rem;
 }
 
 .menu-actions {
-  margin-top: auto;
+  margin-top: 28px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px 0 8px;
+  padding: 8px 0;
 }
 .best-line {
   margin: 0 0 16px;
@@ -149,15 +150,15 @@ h1 {
   gap: 6px;
   min-height: 56px;
 }
-.crown { width: 72px; height: 72px; flex: 0 0 auto; overflow: visible; object-fit: contain; display: block; }
+.crown { width: 64px; height: 50px; flex: 0 0 auto; overflow: visible; object-fit: contain; display: block; }
 .best {
   color: #ffd24a;
   font-variant-numeric: tabular-nums;
   font-weight: 900;
-  font-size: 2.25rem;
-  letter-spacing: -0.03em;
+  font-size: 2.6rem;
+  letter-spacing: -0.04em;
   line-height: 1;
-  text-shadow: 0 2px 0 rgba(120, 70, 0, 0.4);
+  text-shadow: 0 3px 0 rgba(120, 70, 0, 0.35);
 }
 .icon-btn, .gear-btn {
   width: 52px; height: 52px; border-radius: 12px;
@@ -171,14 +172,12 @@ h1 {
   text-align: center;
   font-variant-numeric: tabular-nums;
   font-weight: 900;
-  font-size: 4.15rem;
-  letter-spacing: -0.045em;
+  font-size: 4.55rem;
+  letter-spacing: -0.05em;
   line-height: 1;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   color: #fff;
-  text-shadow:
-    0 5px 0 rgba(22, 36, 100, 0.32),
-    0 2px 0 rgba(22, 36, 100, 0.18);
+  text-shadow: 0 6px 0 rgba(22, 36, 100, 0.28);
 }
 .wave { display: none; }
 
@@ -205,16 +204,14 @@ h1 {
 }
 .board {
   position: relative;
-  padding: 10px;
-  border-radius: 14px;
+  padding: 8px;
+  border-radius: 10px;
   background-color: var(--board);
   background-image:
     linear-gradient(var(--board-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--board-line) 1px, transparent 1px);
-  background-size: 28px 28px;
-  box-shadow:
-    inset 0 0 0 3px #1a2246,
-    0 6px 0 rgba(16, 20, 40, 0.28);
+  background-size: 26px 26px;
+  box-shadow: inset 0 0 0 2px #151a38;
   overflow: hidden;
 }
 .board .sparkles {
@@ -251,22 +248,59 @@ h1 {
 }
 .token.is-free { cursor: pointer; }
 .token.is-buried { pointer-events: none; }
+/* Covered tiles read as navy cells with only a faint color hint. */
+.token.is-buried .gem {
+  background: #1c2448;
+  border-radius: 14%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+.token.is-buried .gem-art { opacity: 0; visibility: hidden; }
 .token.is-buried .gem::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgba(16, 20, 44, 0.72);
+  background: color-mix(in srgb, var(--c, #3276ec) 12%, transparent);
   z-index: 2;
   pointer-events: none;
 }
-.token.is-press .gem { transform: scale(0.86, 1.1); }
+.token.is-press .gem { transform: translateY(-5px) scale(0.88, 1.08); }
 .token.is-flying {
   pointer-events: none;
   z-index: 40 !important;
-  transition: transform 260ms var(--bounce), opacity 260ms var(--ease);
+  /* transform is driven by rAF for the arc */
+  transition: none;
 }
-.token.is-flying .gem { transform: scale(0.9); }
+.token.is-deal { pointer-events: none; }
+.token.is-deal .gem { animation: deal-drop 0.38s var(--bounce) both; animation-delay: var(--deal-delay, 0ms); }
+.token.is-reveal .gem { animation: reveal-lift 0.28s var(--ease); }
+.token.is-free .gem { overflow: hidden; border-radius: 14%; }
+.token.is-free .gem::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transform: translateX(-160%) rotate(18deg);
+  animation: shine-sweep 2.8s ease-in-out infinite;
+  animation-delay: var(--shine, 0s);
+  pointer-events: none;
+  z-index: 2;
+}
+#board.is-dead { animation: dead-shake 0.4s ease-out; }
+#board.is-dead::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 20, 48, 0.38);
+  z-index: 15;
+  pointer-events: none;
+}
 
 .tray-dock {
   width: 100%;
@@ -284,23 +318,25 @@ h1 {
 .slot {
   aspect-ratio: 1;
   min-width: 0;
-  border-radius: 18%;
-  background: rgba(16, 22, 56, 0.4);
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.28);
+  border-radius: 12%;
+  background: #242c54;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   display: grid;
   place-items: center;
   position: relative;
 }
 .slot .chip {
-  width: 90%;
-  height: 90%;
-  border-radius: 15%;
+  width: 100%;
+  height: 100%;
+  border-radius: 12%;
   background: none;
   display: grid;
   place-items: center;
+  will-change: transform;
 }
-.chip.is-out { animation: chip-out 200ms var(--ease) forwards; }
-.chip.is-land { animation: land-bounce 280ms var(--bounce) both; }
+.chip.is-out { animation: chip-clear 300ms var(--ease) forwards; }
+.chip.is-land { animation: land-bounce 320ms var(--bounce) both; }
+.chip.is-slide { transition: transform 180ms var(--ease); }
 .chip.is-pair .gem {
   box-shadow: 0 0 0 2px #ffd54a;
   border-radius: 18%;
@@ -318,29 +354,29 @@ h1 {
 .toast {
   position: absolute;
   left: 50%;
-  top: 38%;
-  transform: translate(-50%, -50%);
+  top: 40%;
+  transform: translate(-50%, -50%) rotate(-8deg);
   font-family: var(--font);
-  font-size: 2.6rem;
+  font-size: 3.35rem;
   font-weight: 900;
   font-style: italic;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   color: #ffd54a;
   text-shadow:
-    -3px -3px 0 #c47a00,
-     3px -3px 0 #c47a00,
-    -3px  3px 0 #c47a00,
-     3px  3px 0 #c47a00,
-     0 4px 0 #a86600;
+    -4px -4px 0 #c47a00,
+     4px -4px 0 #c47a00,
+    -4px  4px 0 #c47a00,
+     4px  4px 0 #c47a00,
+     0 5px 0 #a86600;
   pointer-events: none;
   opacity: 0;
   z-index: 25;
   white-space: nowrap;
 }
-.toast.is-on { animation: toast-in 760ms var(--bounce); }
-.toast.is-great,
+.toast.is-on { animation: toast-in 820ms var(--bounce); }
+.toast.is-great { font-size: 3.5rem; }
 .toast.is-excellent,
-.toast.is-amazing { color: #ffe56a; font-size: 2.85rem; }
+.toast.is-amazing { color: #ffe56a; font-size: 3.7rem; }
 .toast.is-tease {
   color: #fff;
   font-size: 1.85rem;
@@ -377,6 +413,7 @@ h1 {
   padding: var(--pad);
   padding-bottom: var(--safe-b);
 }
+.overlay-center { align-items: center; padding-bottom: var(--pad); }
 .overlay[hidden] { display: none !important; }
 .sheet {
   width: min(28rem, 100%);
@@ -398,6 +435,26 @@ h1 {
   text-shadow: 0 2px 0 rgba(20, 30, 80, 0.25);
 }
 .sheet .sub { margin: 0 0 20px; color: var(--ink-soft); font-variant-numeric: tabular-nums; font-weight: 700; }
+.sheet-dead {
+  text-align: center;
+  padding: 28px 22px 20px;
+}
+.dead-kicker {
+  margin: 0 0 6px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.dead-score {
+  margin: 0 0 22px;
+  font-weight: 900;
+  font-size: 3.6rem;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  text-shadow: 0 5px 0 rgba(22, 36, 100, 0.28);
+}
 .sheet .actions { display: flex; flex-direction: column; gap: 8px; }
 .revive-note { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem; }
 .revive-note svg { width: 18px; height: 18px; }
@@ -425,10 +482,11 @@ h1 {
 .tone-warm .ad-title { color: #e8b08a; }
 .tone-cool .ad-title { color: #9fc9c3; }
 
-@keyframes chip-out {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.18); }
-  100% { transform: scale(0.4); opacity: 0; }
+@keyframes chip-clear {
+  0% { transform: scale(1) translateX(var(--sx, 0px)); }
+  30% { transform: scale(0.82, 1.06) translateX(var(--sx, 0px)); }
+  52% { transform: scale(1.22) translateX(0); }
+  100% { transform: scale(0.15); opacity: 0; }
 }
 @keyframes land-bounce {
   0% { transform: scale(0.55, 1.2); }
@@ -437,12 +495,32 @@ h1 {
   100% { transform: scale(1); }
 }
 @keyframes toast-in {
-  0% { opacity: 0; transform: translate(-50%, -40%) scale(0.5); }
-  22% { opacity: 1; transform: translate(-50%, -52%) scale(1.12); }
-  36% { transform: translate(-50%, -50%) scale(0.96); }
-  50% { transform: translate(-50%, -50%) scale(1); }
-  72% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, -62%) scale(1); }
+  0% { opacity: 0; transform: translate(-50%, -36%) rotate(-8deg) scale(0.45); }
+  20% { opacity: 1; transform: translate(-50%, -54%) rotate(-8deg) scale(1.16); }
+  34% { transform: translate(-50%, -50%) rotate(-8deg) scale(0.94); }
+  48% { transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+  74% { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -64%) rotate(-8deg) scale(1); }
+}
+@keyframes deal-drop {
+  0% { opacity: 0; transform: translateY(-30px) scale(0.42); }
+  72% { opacity: 1; transform: translateY(3px) scale(1.07, 0.94); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes reveal-lift {
+  0% { transform: translateY(5px) scale(0.94); }
+  100% { transform: none; }
+}
+@keyframes shine-sweep {
+  0%, 58% { transform: translateX(-160%) rotate(18deg); }
+  78%, 100% { transform: translateX(340%) rotate(18deg); }
+}
+@keyframes dead-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-5px, 1px, 0); }
+  40% { transform: translate3d(5px, -1px, 0); }
+  60% { transform: translate3d(-3px, 1px, 0); }
+  80% { transform: translate3d(3px, 0, 0); }
 }
 @keyframes float-up {
   0% { opacity: 0; transform: translate(-50%, 8px) scale(0.8); }
@@ -451,10 +529,10 @@ h1 {
 }
 @keyframes shake {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  20% { transform: translate3d(-3px, 1px, 0); }
-  40% { transform: translate3d(3px, -1px, 0); }
-  60% { transform: translate3d(-2px, 1px, 0); }
-  80% { transform: translate3d(2px, 0, 0); }
+  20% { transform: translate3d(-5px, 2px, 0); }
+  40% { transform: translate3d(5px, -2px, 0); }
+  60% { transform: translate3d(-3px, 1px, 0); }
+  80% { transform: translate3d(3px, 0, 0); }
 }
 @keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
