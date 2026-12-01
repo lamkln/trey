@@ -43,11 +43,13 @@ const el = {
   btnEnd: document.getElementById("btn-end"),
   btnWhat: document.getElementById("btn-what"),
   btnExplainClose: document.getElementById("btn-explain-close"),
+  btnSettings: document.getElementById("btn-settings"),
+  btnSettingsClose: document.getElementById("btn-settings-close"),
+  settings: document.getElementById("overlay-settings"),
   pileWrap: document.querySelector(".pile-wrap"),
+  board: document.getElementById("board"),
   stage: document.getElementById("stage"),
   fx: document.getElementById("fx"),
-  progress: document.getElementById("progress"),
-  progressFill: document.getElementById("progress-fill"),
 };
 
 const state = {
@@ -96,21 +98,7 @@ function showScreen(name) {
 function updateMuteIcon() {
   const muted = audio.isMuted();
   el.btnMute.setAttribute("aria-label", muted ? "Unmute" : "Mute");
-  el.btnMute.innerHTML = muted
-    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 9H5v6h4l6 4V5L9 9z"/><path d="M16 9l6 6M22 9l-6 6"/></svg>`
-    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9H5v6h4l6 4V5L9 9z"/></svg>`;
-}
-
-function updateProgress() {
-  if (!el.progressFill) return;
-  const stored = brain.getHighScore();
-  const score = state.screen === "play" ? state.score : stored;
-  const goal = stored > 0 ? stored : 500;
-  const ratio = goal > 0 ? Math.max(0, Math.min(1, score / goal)) : 0;
-  el.progressFill.style.transform = `scaleX(${ratio})`;
-  const atBest = stored > 0 && state.screen === "play" && state.score >= stored;
-  el.progress.classList.toggle("is-best", atBest);
-  el.progress.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+  el.btnMute.textContent = muted ? "Sound off" : "Sound on";
 }
 
 function tickScore() {
@@ -128,12 +116,11 @@ function tickScore() {
     }
   }
   el.score.textContent = format(shownScore);
-  updateProgress();
 }
 
 function refreshScores(animate = true) {
   const hs = Math.max(brain.getHighScore(), state.screen === "play" ? state.score : 0);
-  el.best.textContent = "Best " + format(hs);
+  el.best.textContent = format(hs);
   const stored = brain.getHighScore();
   el.menuBest.textContent = stored ? "Best " + format(stored) : "No runs yet";
   el.wave.textContent = "Wave " + state.wave;
@@ -144,7 +131,6 @@ function refreshScores(animate = true) {
       scoreRaf = 0;
     }
     el.score.textContent = format(shownScore);
-    updateProgress();
     return;
   }
   if (!scoreRaf) scoreRaf = requestAnimationFrame(tickScore);
@@ -357,6 +343,11 @@ function layoutPile() {
   el.pile.style.height = h * scale + "px";
   el.pile.style.transform = `scale(${scale})`;
   el.pile.style.transformOrigin = "top left";
+  if (el.board) {
+    const inset = 10;
+    el.board.style.width = w * scale + inset * 2 + "px";
+    el.board.style.height = h * scale + inset * 2 + "px";
+  }
   sizeFx();
 }
 
@@ -658,6 +649,7 @@ function closeOverlays() {
   el.dead.hidden = true;
   el.explain.hidden = true;
   el.about.hidden = true;
+  if (el.settings) el.settings.hidden = true;
 }
 
 function escapeHtml(s) {
@@ -680,6 +672,16 @@ el.btnAbout.addEventListener("click", () => {
 el.btnAboutClose.addEventListener("click", () => {
   el.about.hidden = true;
 });
+if (el.btnSettings) {
+  el.btnSettings.addEventListener("click", () => {
+    el.settings.hidden = false;
+  });
+}
+if (el.btnSettingsClose) {
+  el.btnSettingsClose.addEventListener("click", () => {
+    el.settings.hidden = true;
+  });
+}
 el.btnHome.addEventListener("click", () => {
   closeOverlays();
   showScreen("menu");

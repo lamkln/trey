@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1a2450">
+  <meta name="theme-color" content="#4458ae">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Trey">
   <meta name="description" content="A free triple-match puzzle. Tap tokens into a tray of seven. Three of a kind clear. No real ads, nothing leaves your device.">
@@ -11,7 +11,7 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@14..160,600&family=Instrument+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -19,9 +19,9 @@
     <section id="menu" class="screen">
       <div class="menu-hero">
         <div class="logo-dots" aria-hidden="true">
-          <i class="gem" style="--c:#ff8a2a"></i>
-          <i class="gem" style="--c:#3ecf6a"></i>
-          <i class="gem" style="--c:#5b8def"></i>
+          <i class="gem" style="--c:#fd6920"></i>
+          <i class="gem" style="--c:#3fb84f"></i>
+          <i class="gem" style="--c:#497fec"></i>
         </div>
         <h1>Trey</h1>
         <p class="lede">Tap tokens into a tray of seven. Three of a kind clear. How long a run lasts is not only about skill.</p>
@@ -34,28 +34,34 @@
     </section>
 
     <section id="play" class="screen" hidden>
-      <header class="play-bar">
-        <button type="button" class="icon-btn" id="btn-home" aria-label="Back to menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
-        </button>
-        <div class="scores">
-          <div class="score" id="score">0</div>
-          <div class="progress" id="progress" role="progressbar" aria-label="Progress to best" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <i id="progress-fill"></i>
+      <header class="play-hud">
+        <div class="hud-top">
+          <div class="hud-best">
+            <svg class="crown" viewBox="0 0 28 24" aria-hidden="true">
+              <path fill="#f0b400" d="M3.4 19.8h21.2L23.6 9.2l-4.8 4.2L14 3.6 9.2 13.4 4.4 9.2z"/>
+              <path fill="#ffd54a" d="M5.2 18.6h17.6l-1-8.4-3.8 3.4L14 5.4l-4 8.2-3.8-3.4z"/>
+              <rect x="3.2" y="18.4" width="21.6" height="3.4" rx="1.1" fill="#ffd54a"/>
+              <rect x="3.2" y="20.4" width="21.6" height="1.5" rx="0.6" fill="#e09a00"/>
+              <circle cx="4.5" cy="9.2" r="1.55" fill="#ffe56a"/>
+              <circle cx="14" cy="3.7" r="1.7" fill="#ffe56a"/>
+              <circle cx="23.5" cy="9.2" r="1.55" fill="#ffe56a"/>
+            </svg>
+            <span class="best" id="best">0</span>
           </div>
-          <div class="best" id="best">Best 0</div>
+          <button type="button" class="icon-btn gear-btn" id="btn-settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d="M9.94 2.25h4.12l.36 2.23c.66.16 1.27.44 1.82.82l2.05-1.06 2.91 2.91-1.06 2.05c.38.55.66 1.16.82 1.82l2.23.36v4.12l-2.23.36c-.16.66-.44 1.27-.82 1.82l1.06 2.05-2.91 2.91-2.05-1.06a6.6 6.6 0 0 1-1.82.82l-.36 2.23H9.94l-.36-2.23a6.6 6.6 0 0 1-1.82-.82l-2.05 1.06-2.91-2.91 1.06-2.05a6.6 6.6 0 0 1-.82-1.82L1.81 13.06V8.94l2.23-.36c.16-.66.44-1.27.82-1.82L3.8 4.71 6.71 1.8l2.05 1.06c.55-.38 1.16-.66 1.82-.82Zm2.06 6.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Z"/>
+            </svg>
+          </button>
         </div>
-        <button type="button" class="icon-btn" id="btn-mute" aria-label="Mute">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9H5v6h4l6 4V5L9 9z"/></svg>
-        </button>
-        <button type="button" class="icon-btn" id="btn-restart" aria-label="Restart">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.7L4 15"/><path d="M4 20v-5h5"/></svg>
-        </button>
+        <div class="score" id="score">0</div>
+        <p class="wave" id="wave">Wave 1</p>
       </header>
-      <p class="wave" id="wave">Wave 1</p>
       <div class="stage" id="stage">
         <div class="pile-wrap">
-          <div id="pile" aria-label="Token pile"></div>
+          <div id="board" class="board">
+            <div id="pile" aria-label="Token pile"></div>
+          </div>
         </div>
         <div class="tray-dock">
           <div id="tray" aria-label="Tray of seven"></div>
@@ -64,6 +70,18 @@
         <div class="toast" id="toast" aria-live="polite"></div>
       </div>
     </section>
+  </div>
+
+  <div id="overlay-settings" class="overlay" hidden>
+    <div class="sheet">
+      <h2>Settings</h2>
+      <div class="actions">
+        <button type="button" class="btn btn-wide" id="btn-settings-close">Keep playing</button>
+        <button type="button" class="btn btn-ghost btn-wide" id="btn-mute">Sound on</button>
+        <button type="button" class="btn btn-ghost btn-wide" id="btn-restart">Restart</button>
+        <button type="button" class="btn btn-ghost btn-wide" id="btn-home">Home</button>
+      </div>
+    </div>
   </div>
 
   <div id="overlay-dead" class="overlay" hidden>
