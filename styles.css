@@ -50,43 +50,50 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 }
 .screen[hidden] { display: none !important; }
 
-/* Chunky beveled cubes: light top/left, dark bottom/right, small radius. */
+/* Plastic cubes: raised body, thick dark lip on the bottom and right,
+   lighter top-left face. Original look, not copied assets. */
 .gem {
   width: 100%;
   height: 100%;
-  border-radius: 15%;
+  border-radius: 14%;
   display: grid;
   place-items: center;
-  color: rgba(255, 255, 255, 0.7);
-  background: var(--c, #497fec);
-  box-shadow:
-    inset 4px 4px 0 color-mix(in srgb, var(--c, #497fec) 38%, white),
-    inset -4px -4px 0 color-mix(in srgb, var(--c, #497fec) 52%, #2a1408);
+  color: #fff;
+  background: color-mix(in srgb, var(--c, #3d6fea) 36%, #2a1008);
   position: relative;
   overflow: hidden;
 }
-.gem::before {
-  content: "";
+.gem-body {
   position: absolute;
-  inset: 16%;
-  border-radius: 10%;
-  background: var(--c, #497fec);
-  background-image: linear-gradient(
-    165deg,
-    color-mix(in srgb, var(--c, #497fec) 62%, white) 0%,
-    var(--c, #497fec) 40%,
-    color-mix(in srgb, var(--c, #497fec) 88%, #3a1808) 100%
-  );
+  left: 0;
+  top: 0;
+  right: 15%;
+  bottom: 18%;
+  border-radius: 14%;
+  background: var(--c, #3d6fea);
+  box-shadow:
+    inset 3px 3px 0 color-mix(in srgb, var(--c, #3d6fea) 38%, white);
   pointer-events: none;
   z-index: 0;
+}
+.gem-body::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  top: 6%;
+  width: 48%;
+  height: 9%;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--c, #3d6fea) 28%, white);
+  opacity: 0.5;
 }
 .gem svg {
   position: relative;
   z-index: 1;
   display: block;
-  width: 42%;
-  height: 42%;
-  opacity: 0.5;
+  width: 40%;
+  height: 40%;
+  opacity: 0.95;
 }
 
 .menu-hero { padding: 40px 8px 24px; }
@@ -166,46 +173,41 @@ h1 {
 .hud-best {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
+  gap: 6px;
+  min-height: 56px;
 }
-.crown { width: 40px; height: 34px; flex: 0 0 auto; }
+.crown { width: 68px; height: 58px; flex: 0 0 auto; overflow: visible; }
 .best {
-  color: var(--gold);
+  color: #ffd24a;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  font-size: 1.35rem;
-  letter-spacing: -0.02em;
-  text-shadow: 0 2px 0 rgba(80, 50, 0, 0.25);
+  font-weight: 900;
+  font-size: 2.25rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(120, 70, 0, 0.4);
 }
 .icon-btn, .gear-btn {
-  width: 48px; height: 48px; border-radius: 12px;
+  width: 52px; height: 52px; border-radius: 12px;
   display: grid; place-items: center;
-  color: #d7e0ff;
+  color: #cfd8fb;
 }
 .gear-btn:hover { background: rgba(255, 255, 255, 0.1); }
-.gear-btn svg { width: 26px; height: 26px; }
+.gear-btn svg { width: 30px; height: 30px; }
 
 .score {
   text-align: center;
   font-variant-numeric: tabular-nums;
   font-weight: 900;
-  font-size: 3.15rem;
-  letter-spacing: -0.03em;
+  font-size: 4.15rem;
+  letter-spacing: -0.045em;
   line-height: 1;
-  margin: 4px 0 0;
-  text-shadow: 0 3px 0 rgba(20, 30, 80, 0.22);
+  margin: 2px 0 0;
+  color: #fff;
+  text-shadow:
+    0 5px 0 rgba(22, 36, 100, 0.32),
+    0 2px 0 rgba(22, 36, 100, 0.18);
 }
-.wave {
-  text-align: center;
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  min-height: 1.2em;
-  margin: 6px 0 8px;
-}
+.wave { display: none; }
 
 .stage {
   position: relative;
@@ -231,26 +233,53 @@ h1 {
 .board {
   position: relative;
   padding: 10px;
-  border-radius: 16px;
+  border-radius: 14px;
   background-color: var(--board);
   background-image:
     linear-gradient(var(--board-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--board-line) 1px, transparent 1px);
   background-size: 28px 28px;
   box-shadow:
-    inset 0 0 0 3px #1c2448,
+    inset 0 0 0 3px #1a2246,
     0 6px 0 rgba(16, 20, 40, 0.28);
+  overflow: hidden;
+}
+.board .sparkles {
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  z-index: 0;
+}
+.sparkle {
+  position: absolute;
+  width: 2px;
+  height: 10px;
+  background: #ffe27a;
+  border-radius: 1px;
+  opacity: 0.95;
+  box-shadow: 0 0 5px rgba(255, 210, 80, 0.85);
+}
+.sparkle::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 4px;
+  width: 10px;
+  height: 2px;
+  background: #ffe27a;
+  border-radius: 1px;
 }
 #pile {
   position: relative;
   transform-origin: top left;
+  z-index: 1;
 }
 .token {
   position: absolute;
   left: 0; top: 0;
   width: var(--tile);
   height: var(--tile);
-  border-radius: 15%;
+  border-radius: 18%;
   display: grid;
   place-items: center;
   contain: layout paint;
@@ -281,12 +310,10 @@ h1 {
 
 .tray-dock {
   width: 100%;
-  padding: 10px 8px 8px;
-  background: var(--dock);
-  border-radius: 18px;
-  box-shadow:
-    inset 0 0 0 3px #1c2448,
-    0 5px 0 rgba(16, 20, 40, 0.28);
+  padding: 8px 2px 4px;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 #tray {
   display: grid;
@@ -297,9 +324,9 @@ h1 {
 .slot {
   aspect-ratio: 1;
   min-width: 0;
-  border-radius: 15%;
-  background: var(--well);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+  border-radius: 18%;
+  background: rgba(16, 22, 56, 0.4);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.28);
   display: grid;
   place-items: center;
   position: relative;
@@ -407,7 +434,7 @@ h1 {
 }
 .sheet h2 {
   font-weight: 900;
-  font-size: 2rem;
+  font-size: 2.25rem;
   margin: 0 0 4px;
   letter-spacing: -0.03em;
   text-shadow: 0 2px 0 rgba(20, 30, 80, 0.25);

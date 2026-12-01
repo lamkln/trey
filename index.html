@@ -19,9 +19,9 @@
     <section id="menu" class="screen">
       <div class="menu-hero">
         <div class="logo-dots" aria-hidden="true">
-          <i class="gem" style="--c:#fd6920"></i>
-          <i class="gem" style="--c:#3fb84f"></i>
-          <i class="gem" style="--c:#497fec"></i>
+          <i class="gem" style="--c:#ff6a12"><i class="gem-body"></i></i>
+          <i class="gem" style="--c:#2dcc4e"><i class="gem-body"></i></i>
+          <i class="gem" style="--c:#3d6fea"><i class="gem-body"></i></i>
         </div>
         <h1>Trey</h1>
         <p class="lede">Tap tokens into a tray of seven. Three of a kind clear. How long a run lasts is not only about skill.</p>
@@ -37,20 +37,45 @@
       <header class="play-hud">
         <div class="hud-top">
           <div class="hud-best">
-            <svg class="crown" viewBox="0 0 28 24" aria-hidden="true">
-              <path fill="#f0b400" d="M3.4 19.8h21.2L23.6 9.2l-4.8 4.2L14 3.6 9.2 13.4 4.4 9.2z"/>
-              <path fill="#ffd54a" d="M5.2 18.6h17.6l-1-8.4-3.8 3.4L14 5.4l-4 8.2-3.8-3.4z"/>
-              <rect x="3.2" y="18.4" width="21.6" height="3.4" rx="1.1" fill="#ffd54a"/>
-              <rect x="3.2" y="20.4" width="21.6" height="1.5" rx="0.6" fill="#e09a00"/>
-              <circle cx="4.5" cy="9.2" r="1.55" fill="#ffe56a"/>
-              <circle cx="14" cy="3.7" r="1.7" fill="#ffe56a"/>
-              <circle cx="23.5" cy="9.2" r="1.55" fill="#ffe56a"/>
+            <svg class="crown" viewBox="0 0 72 56" aria-hidden="true">
+              <!-- points -->
+              <path fill="#c47a10" d="M10 40 L8 24 L20 40"/>
+              <path fill="#c47a10" d="M20 40 L22 16 L32 40"/>
+              <path fill="#c47a10" d="M26 40 L36 6 L46 40"/>
+              <path fill="#c47a10" d="M40 40 L50 16 L52 40"/>
+              <path fill="#c47a10" d="M52 40 L64 24 L62 40"/>
+              <path fill="#ffd24a" d="M11 38.5 L9.2 24.5 L19.5 38.5"/>
+              <path fill="#ffd24a" d="M21 38.5 L22.5 16.5 L31.5 38.5"/>
+              <path fill="#ffe56a" d="M27.2 38.5 L36 8 L44.8 38.5"/>
+              <path fill="#ffd24a" d="M40.5 38.5 L49.5 16.5 L51 38.5"/>
+              <path fill="#ffd24a" d="M52.5 38.5 L62.8 24.5 L61 38.5"/>
+              <!-- band -->
+              <rect x="6" y="38" width="60" height="14" rx="6" fill="#c47a10"/>
+              <rect x="6" y="35.5" width="60" height="13" rx="6" fill="#ffd24a"/>
+              <rect x="12" y="37.5" width="24" height="4.5" rx="2.2" fill="#fff3a8" opacity=".75"/>
+              <!-- orbs -->
+              <circle cx="8.8" cy="23" r="5.4" fill="#c47a10"/>
+              <circle cx="8.8" cy="22" r="4.7" fill="#ffd24a"/>
+              <circle cx="7.5" cy="20.6" r="1.8" fill="#fff6c0"/>
+              <circle cx="22.2" cy="15.4" r="5.4" fill="#c47a10"/>
+              <circle cx="22.2" cy="14.4" r="4.7" fill="#ffd24a"/>
+              <circle cx="20.9" cy="13" r="1.8" fill="#fff6c0"/>
+              <circle cx="36" cy="6.2" r="6.3" fill="#c47a10"/>
+              <circle cx="36" cy="5" r="5.5" fill="#ffe56a"/>
+              <circle cx="34.4" cy="3.4" r="2.1" fill="#fff6c0"/>
+              <circle cx="49.8" cy="15.4" r="5.4" fill="#c47a10"/>
+              <circle cx="49.8" cy="14.4" r="4.7" fill="#ffd24a"/>
+              <circle cx="48.5" cy="13" r="1.8" fill="#fff6c0"/>
+              <circle cx="63.2" cy="23" r="5.4" fill="#c47a10"/>
+              <circle cx="63.2" cy="22" r="4.7" fill="#ffd24a"/>
+              <circle cx="61.9" cy="20.6" r="1.8" fill="#fff6c0"/>
             </svg>
             <span class="best" id="best">0</span>
           </div>
           <button type="button" class="icon-btn gear-btn" id="btn-settings" aria-label="Settings">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="currentColor" fill-rule="evenodd" d="M9.94 2.25h4.12l.36 2.23c.66.16 1.27.44 1.82.82l2.05-1.06 2.91 2.91-1.06 2.05c.38.55.66 1.16.82 1.82l2.23.36v4.12l-2.23.36c-.16.66-.44 1.27-.82 1.82l1.06 2.05-2.91 2.91-2.05-1.06a6.6 6.6 0 0 1-1.82.82l-.36 2.23H9.94l-.36-2.23a6.6 6.6 0 0 1-1.82-.82l-2.05 1.06-2.91-2.91 1.06-2.05a6.6 6.6 0 0 1-.82-1.82L1.81 13.06V8.94l2.23-.36c.16-.66.44-1.27.82-1.82L3.8 4.71 6.71 1.8l2.05 1.06c.55-.38 1.16-.66 1.82-.82Zm2.06 6.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Z"/>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2"/>
+              <path d="M10 2.4h4l.35 2.35c.72.16 1.4.46 2.02.88l2.05-1.18 2.82 2.82-1.18 2.05c.42.62.72 1.3.88 2.02L21.6 10v4l-2.35.35c-.16.72-.46 1.4-.88 2.02l1.18 2.05-2.82 2.82-2.05-1.18a7.2 7.2 0 0 1-2.02.88L14 21.6h-4l-.35-2.35a7.2 7.2 0 0 1-2.02-.88l-2.05 1.18-2.82-2.82 1.18-2.05a7.2 7.2 0 0 1-.88-2.02L2.4 14v-4l2.35-.35c.16-.72.46-1.4.88-2.02L4.45 5.58 7.27 2.76l2.05 1.18c.62-.42 1.3-.72 2.02-.88z"/>
             </svg>
           </button>
         </div>
@@ -60,6 +85,16 @@
       <div class="stage" id="stage">
         <div class="pile-wrap">
           <div id="board" class="board">
+            <div class="sparkles" aria-hidden="true">
+              <i class="sparkle" style="left:12%;top:22%"></i>
+              <i class="sparkle" style="left:28%;top:68%"></i>
+              <i class="sparkle" style="left:47%;top:40%"></i>
+              <i class="sparkle" style="left:63%;top:16%"></i>
+              <i class="sparkle" style="left:74%;top:58%"></i>
+              <i class="sparkle" style="left:86%;top:33%"></i>
+              <i class="sparkle" style="left:18%;top:84%"></i>
+              <i class="sparkle" style="left:55%;top:86%"></i>
+            </div>
             <div id="pile" aria-label="Token pile"></div>
           </div>
         </div>
