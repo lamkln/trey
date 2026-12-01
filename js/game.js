@@ -298,6 +298,7 @@ function dealWave() {
   maybeRig();
   refreshFree();
   layoutPile();
+  requestAnimationFrame(() => layoutPile());
 }
 
 function buildPile() {
@@ -346,8 +347,11 @@ function layoutPile() {
   const w = b.w;
   const h = b.h;
   const wrap = el.pileWrap.getBoundingClientRect();
-  const pad = 8;
-  const scale = Math.min(1, (wrap.width - pad * 2) / Math.max(w, 1), (wrap.height - pad * 2) / Math.max(h, 1));
+  const pad = 12;
+  const availW = Math.max(1, wrap.width - pad * 2);
+  const availH = Math.max(1, wrap.height - pad * 2);
+  let scale = Math.min(availW / Math.max(w, 1), availH / Math.max(h, 1));
+  if (wrap.width < 8 || wrap.height < 8) scale = 1;
   state.scale = scale;
   el.pile.style.width = w * scale + "px";
   el.pile.style.height = h * scale + "px";

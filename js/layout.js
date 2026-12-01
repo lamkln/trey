@@ -3,7 +3,8 @@
 import { TYPE_IDS } from "./types.js";
 
 export const TILE = 56;
-export const STEP = 40; // overlap: 56-40 = 16px overlap
+export const HALF = TILE / 2; // layers sit in the pockets of the layer below
+export const STEP = TILE; // same-layer tiles abut; no in-layer overlap
 
 export function rectsOverlap(a, b, inset = 10) {
   return !(
@@ -44,66 +45,77 @@ function shuffle(arr, rnd) {
 }
 
 /**
+ * Pick a rectangular pyramid that fills the play area.
+ * Layer z is inset by z cells and offset by z * HALF so it sits
+ * in the pockets of the layer below (Tile Match / Zen Match).
+ */
+function waveShape(wave, policy) {
+  const w = Math.max(1, wave | 0);
+  const easy = policy === "boost" || policy === "under_hs" || policy === "help";
+  // Wave 1 is a 6×5 × 3-layer pyramid (~63 tiles, ~12 free) so the
+  // pile fills the board and is still easy to start.
+  // Portrait 6×8 pyramid fills a phone's play area (full width, ~70% height).
+  let cols = 6, rows = 8, layers = 3;
+  if (w >= 4 && !easy) layers = 4;
+  return { cols, rows, layers };
+}
+
+/**
  * Build a solvable (multiples of 3) layered pile.
- * policy: boost = shallower, more free triples; later waves = denser.
+ * policy: boost = slightly more free tiles; later waves = denser.
  */
 export function generateWave(wave, policy, rnd = Math.random) {
-  const w = Math.max(1, wave | 0);
-  const typeN = Math.min(6 + Math.floor((w - 1) / 2), 12);
-  // triples of tiles per type, at least 1
-  const triplesEach = w === 1 ? 1 : w < 4 ? 1 + (w % 2) : 2;
-  const types = shuffle(TYPE_IDS, rnd).slice(0, typeN);
-  const bag = [];
-  for (const id of types) {
-    const n = 3 * (typeof triplesEach === "number" ? triplesEach : 1);
-    for (let i = 0; i < n; i++) bag.push(id);
-  }
-  // Extra triples on later waves
-  if (w >= 3) {
-    const extra = shuffle(types, rnd).slice(0, Math.min(3, types.length));
-    for (const id of extra) for (let i = 0; i < 3; i++) bag.push(id);
-  }
-  const tokens = shuffle(bag, rnd);
-  const layers = policy === "boost" || policy === "under_hs" || policy === "help" ? 3 : Math.min(3 + Math.floor(w / 3), 6);
-  const cols = Math.min(6, 4 + Math.floor(w / 2));
-  const rows = Math.ceil(tokens.length / (cols * Math.max(1, layers - 1)));
-
+  const { cols, rows, layers } = waveShape(wave, policy);
   const tiles = [];
   let i = 0;
-  const colW = STEP;
-  const rowH = STEP;
-  const layerShift = 14;
-  for (let z = 0; z < layers && i < tokens.length; z++) {
-    const colsZ = cols - (z % 2);
-    const rowsZ = Math.max(2, rows - (z > 0 ? 1 : 0));
-    for (let r = 0; r < rowsZ && i < tokens.length; r++) {
-      for (let c = 0; c < colsZ && i < tokens.length; c++) {
-        const jitterX = (rnd() - 0.5) * 6;
-        const jitterY = (rnd() - 0.5) * 6;
+  for (let z = 0; z < layers; z++) {
+    const colsZ = cols - z;
+    const rowsZ = rows - z;
+    if (colsZ < 1 || rowsZ < 1) break;
+    const ox = z * HALF;
+    const oy = z * HALF;
+    for (let r = 0; r < rowsZ; r++) {
+      for (let c = 0; c < colsZ; c++) {
         tiles.push({
           id: "t" + i + "-" + z + "-" + r + "-" + c,
-          type: tokens[i++],
-          x: c * colW + z * layerShift + jitterX,
-          y: r * rowH + (z % 2) * (rowH / 2) + jitterY,
-          z: z * 20 + r,
+          type: null,
+          x: ox + c * TILE,
+          y: oy + r * TILE,
+          z: z * 100 + r * 2 + c,
           gone: false,
         });
+        i += 1;
       }
     }
   }
-  // If leftovers, sprinkle on top layer
-  while (i < tokens.length) {
-    const c = i % cols;
-    const r = ((i / cols) | 0) % Math.max(3, rows);
+
+  // Keep the count a multiple of 3: add a centered capstone, or drop a top-layer corner.
+  const rem = tiles.length % 3;
+  if (rem === 2) {
     tiles.push({
-      id: "t-extra-" + i,
-      type: tokens[i++],
-      x: c * colW + 8,
-      y: r * rowH + 8,
-      z: layers * 20 + i,
+      id: "t-cap-" + i,
+      type: null,
+      x: (cols * TILE - TILE) / 2,
+      y: (rows * TILE - TILE) / 2,
+      z: layers * 100 + 50,
       gone: false,
     });
+  } else if (rem === 1) {
+    tiles.pop();
   }
+
+  const triples = tiles.length / 3;
+  const typeN = Math.min(TYPE_IDS.length, Math.max(6, Math.min(12, Math.round(triples / 2) || 6)));
+  const types = shuffle(TYPE_IDS, rnd).slice(0, typeN);
+  const bag = [];
+  let left = triples;
+  types.forEach((id, idx) => {
+    const n = Math.ceil(left / (types.length - idx));
+    for (let k = 0; k < n * 3; k++) bag.push(id);
+    left -= n;
+  });
+  const tokens = shuffle(bag, rnd);
+  for (let t = 0; t < tiles.length; t++) tiles[t].type = tokens[t];
   return tiles;
 }
 
@@ -114,7 +126,7 @@ export function boundsOf(tiles) {
     maxX = Math.max(maxX, t.x + TILE);
     maxY = Math.max(maxY, t.y + TILE);
   }
-  return { w: Math.max(maxX, TILE * 3), h: Math.max(maxY, TILE * 3) };
+  return { w: Math.max(maxX + 4, TILE * 3), h: Math.max(maxY + 4, TILE * 3) };
 }
 
 /** Count remaining tiles of each type (not gone). */
