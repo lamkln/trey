@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#e7e4dc">
+  <meta name="theme-color" content="#1a2450">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Trey">
   <meta name="description" content="A free triple-match puzzle. Tap tokens into a tray of seven. Three of a kind clear. No real ads, nothing leaves your device.">
@@ -11,14 +11,18 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@14..160,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@14..160,600&family=Instrument+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div id="app">
     <section id="menu" class="screen">
       <div class="menu-hero">
-        <div class="logo-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="logo-dots" aria-hidden="true">
+          <i class="gem" style="--c:#ff8a2a"></i>
+          <i class="gem" style="--c:#3ecf6a"></i>
+          <i class="gem" style="--c:#5b8def"></i>
+        </div>
         <h1>Trey</h1>
         <p class="lede">Tap tokens into a tray of seven. Three of a kind clear. How long a run lasts is not only about skill.</p>
       </div>
@@ -36,6 +40,9 @@
         </button>
         <div class="scores">
           <div class="score" id="score">0</div>
+          <div class="progress" id="progress" role="progressbar" aria-label="Progress to best" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <i id="progress-fill"></i>
+          </div>
           <div class="best" id="best">Best 0</div>
         </div>
         <button type="button" class="icon-btn" id="btn-mute" aria-label="Mute">
@@ -46,11 +53,16 @@
         </button>
       </header>
       <p class="wave" id="wave">Wave 1</p>
-      <div class="pile-wrap">
-        <div id="pile" aria-label="Token pile"></div>
+      <div class="stage" id="stage">
+        <div class="pile-wrap">
+          <div id="pile" aria-label="Token pile"></div>
+        </div>
+        <div class="tray-dock">
+          <div id="tray" aria-label="Tray of seven"></div>
+        </div>
+        <canvas id="fx" class="fx" aria-hidden="true"></canvas>
         <div class="toast" id="toast" aria-live="polite"></div>
       </div>
-      <div id="tray" aria-label="Tray of seven"></div>
     </section>
   </div>
 
